@@ -1,0 +1,19 @@
+# Only application source and pinned requirements belong in the build context.
+**
+!services/
+!services/*/
+!services/*/requirements.txt
+!services/user-service/*.py
+!services/transaction-service/transaction_service/
+!services/transaction-service/transaction_service/*.py
+!services/budget-service/budget_service/
+!services/budget-service/budget_service/*.py
+!services/notification-service/notification_service/
+!services/notification-service/notification_service/*.py
+!gateway/
+!gateway/requirements.txt
+!gateway/main.py
+!client/
+!client/index.html
+!client/style.css
+!client/app.js

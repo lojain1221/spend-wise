@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b32">
+  <title>SpendWise · Your money, in view</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="auth-screen" class="auth-layout">
+    <section class="auth-intro">
+      <a class="brand" href="/" aria-label="SpendWise home"><span class="brand-mark">s</span> SpendWise</a>
+      <div>
+        <p class="eyebrow">A little clarity goes a long way</p>
+        <h1>Your money.<br>A clearer picture.</h1>
+        <p class="auth-description">Track the everyday. Plan for the month. Know when your spending needs a second look.</p>
+      </div>
+      <p class="auth-footnote">Personal budgeting, in EUR.</p>
+    </section>
+    <section class="auth-card">
+      <div class="auth-tabs" role="group" aria-label="Choose authentication form">
+        <button id="login-tab" class="active" type="button" aria-pressed="true">Log in</button>
+        <button id="register-tab" type="button" aria-pressed="false">Create account</button>
+      </div>
+      <h2 id="auth-title">Welcome back.</h2>
+      <p id="auth-subtitle" class="muted">Log in to see how your month is shaping up.</p>
+      <p id="auth-message" class="form-message" role="alert" hidden></p>
+      <form id="login-form">
+        <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+        <button class="button primary full-width" type="submit">Log in</button>
+      </form>
+      <form id="register-form" hidden>
+        <label>Your name<input name="display_name" autocomplete="name" required placeholder="How should we call you?"></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+        <button class="button primary full-width" type="submit">Create account</button>
+      </form>
+      <p class="auth-note">Your session stays in this browser tab. All amounts are in euros.</p>
+    </section>
+  </main>
+
+  <div id="app-screen" class="app-layout" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="SpendWise home"><span class="brand-mark">s</span> SpendWise</a>
+      <p class="sidebar-label">YOUR MONEY</p>
+      <nav aria-label="Main navigation">
+        <button class="nav-button active" type="button" data-view="dashboard" aria-current="page">Overview</button>
+        <button class="nav-button" type="button" data-view="transactions">Transactions</button>
+        <button class="nav-button" type="button" data-view="budgets">Budgets</button>
+        <button class="nav-button" type="button" data-view="notifications">Notifications <span id="nav-unread" class="count-badge">0</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="profile"><span id="profile-initial" class="avatar">S</span><div><strong id="profile-name"></strong><span id="profile-email"></span></div></div>
+        <button id="logout-button" class="logout-button" type="button">Log out</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="page-header">
+        <div><p class="eyebrow">YOUR PERSONAL FINANCES</p><h1 id="page-title">Overview</h1><p id="greeting" class="muted"></p></div>
+        <div class="header-actions"><span id="connection-status" class="connection-status">Connecting alerts…</span><button id="refresh-button" class="button secondary" type="button">Refresh</button></div>
+      </header>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden><span id="notice-text"></span><button id="dismiss-notice" type="button" aria-label="Dismiss message">×</button></div>
+      <div class="period-toolbar">
+        <label class="period-label">Selected month · UTC<input id="period" type="month" min="0001-01" max="9999-12" required></label>
+        <span id="loading-status" class="muted" role="status"></span>
+        <button class="button primary" type="button" data-new-transaction>+ Add transaction</button>
+      </div>
+
+      <section id="view-dashboard" class="view" aria-label="Overview">
+        <div class="summary-grid">
+          <article class="summary-card"><span class="summary-label">Total income</span><strong id="total-income">€0.00</strong><span class="summary-meta">For the selected month</span></article>
+          <article class="summary-card"><span class="summary-label">Total expenses</span><strong id="total-expenses">€0.00</strong><span class="summary-meta">For the selected month</span></article>
+          <article class="summary-card balance-card"><span class="summary-label">Remaining balance</span><strong id="total-balance">€0.00</strong><span class="summary-meta">Income minus expenses</span></article>
+        </div>
+        <section class="panel">
+          <div class="section-heading"><div><h2>Monthly budgets</h2><p class="muted">Progress for the selected UTC month.</p></div><button class="text-button" type="button" data-view="budgets">Manage budgets</button></div>
+          <p class="sync-status" data-budget-status role="status"></p>
+          <div id="dashboard-budgets" class="budget-grid"></div>
+        </section>
+        <section class="panel">
+          <div class="section-heading"><div><h2>Recent transactions</h2><p class="muted">The latest activity in your selected month.</p></div><button class="text-button" type="button" data-view="transactions">View transactions</button></div>
+          <div class="table-wrapper"><table><caption class="sr-only">Recent transactions for the selected UTC month</caption><thead><tr><th>Transaction</th><th>Date · UTC</th><th>Type</th><th class="align-right">Amount</th></tr></thead><tbody id="recent-transactions"></tbody></table></div>
+        </section>
+      </section>
+
+      <section id="view-transactions" class="view" aria-label="Transactions" hidden>
+        <section class="panel">
+          <div class="section-heading"><div><h2>Your transactions</h2><p class="muted">Income and expenses for the selected UTC month.</p></div></div>
+          <div class="table-wrapper"><table><caption class="sr-only">Transactions for the selected UTC month</caption><thead><tr><th>Transaction</th><th>Date · UTC</th><th>Type</th><th class="align-right">Amount</th><th>Actions</th></tr></thead><tbody id="transaction-list"></tbody></table></div>
+        </section>
+        <section class="panel category-panel">
+          <div><h2>Your categories</h2><p class="muted">Keep your spending organized, one category at a time.</p><div id="category-list" class="category-list"></div></div>
+          <form id="category-form" class="inline-form"><label>New category<input name="name" required placeholder="e.g. Groceries"></label><button class="button secondary" type="submit">Add category</button></form>
+        </section>
+      </section>
+
+      <section id="view-budgets" class="view" aria-label="Budgets" hidden>
+        <section class="panel">
+          <div class="section-heading"><div><h2>Your monthly plan</h2><p class="muted">Spending against limits for the selected month.</p></div><button id="new-budget-button" class="button primary" type="button">+ Create budget</button></div>
+          <p class="sync-status" data-budget-status role="status"></p>
+          <div id="budget-list" class="budget-grid"></div>
+        </section>
+        <div class="budget-legend"><span><i class="legend-dot"></i> Below 80%</span><span><i class="legend-dot warning-dot"></i> 80–99%</span><span><i class="legend-dot danger-dot"></i> 100% or more</span></div>
+      </section>
+
+      <section id="view-notifications" class="view" aria-label="Notifications" hidden>
+        <section class="panel">
+          <div class="section-heading"><div><h2>Your notifications <span id="unread-count" class="subtle-count">0 unread</span></h2><p class="muted">All saved alerts, across every month.</p></div></div>
+          <div id="notification-list" class="notification-list"></div>
+        </section>
+      </section>
+      <footer class="workspace-footer">SpendWise <span>EUR · Dates and budget periods use UTC</span></footer>
+    </main>
+  </div>
+
+  <dialog id="transaction-dialog" aria-labelledby="transaction-title">
+    <form id="transaction-form">
+      <div class="dialog-heading"><h2 id="transaction-title">Add transaction</h2><button type="button" class="close-button" data-close-dialog aria-label="Close transaction form">×</button></div>
+      <p class="form-message" data-form-error role="alert" hidden></p>
+      <input name="id" type="hidden">
+      <div class="form-grid">
+        <label>Type<select name="type" required><option value="expense">Expense</option><option value="income">Income</option></select></label>
+        <label>Amount · EUR<input name="amount" type="text" inputmode="decimal" required placeholder="0.00" pattern="[0-9]+([.,][0-9]{1,2})?"></label>
+        <label>Category<select id="transaction-category" name="category_id" required></select></label>
+        <label>Date · UTC<input name="date" type="date" required></label>
+      </div>
+      <label>Note <span class="optional">(optional)</span><input name="note" placeholder="What was it for?"></label>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close-dialog>Cancel</button><button class="button primary" type="submit">Save transaction</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="budget-dialog" aria-labelledby="budget-title">
+    <form id="budget-form">
+      <div class="dialog-heading"><h2 id="budget-title">Create monthly budget</h2><button type="button" class="close-button" data-close-dialog aria-label="Close budget form">×</button></div>
+      <p class="form-message" data-form-error role="alert" hidden></p>
+      <label>Category<select id="budget-category" name="category_id" required></select></label>
+      <div class="form-grid"><label>Month · UTC<input name="month" type="month" min="0001-01" max="9999-12" required></label><label>Limit · EUR<input name="amount" type="text" inputmode="decimal" required placeholder="0.00" pattern="[0-9]+([.,][0-9]{1,2})?"></label></div>
+      <p class="muted">Expenses already recorded for this category and month are included automatically.</p>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close-dialog>Cancel</button><button class="button primary" type="submit">Create budget</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form id="delete-form">
+      <div class="dialog-heading"><h2 id="delete-title">Delete transaction?</h2></div>
+      <p class="form-message" data-form-error role="alert" hidden></p>
+      <p id="delete-description"></p><p class="muted">This removes the transaction and updates its budget.</p>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close-dialog>Cancel</button><button class="button danger" type="submit">Delete transaction</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

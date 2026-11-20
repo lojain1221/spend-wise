@@ -6,6 +6,10 @@ SpendWise is organized into four microservices, a web client, an API Gateway, an
 
 Each microservice handles a specific part of the application and has its own database.
 
+Docker Compose runs six containers: the four services, Gateway, and RabbitMQ 4.4.1. Python containers use Python 3.12. Each business service owns a SQLite file in a separate named volume; RabbitMQ has its own volume. Gateway has no database and packages the three browser files in its image.
+
+The browser uses one origin at `localhost:8000` for files, REST, and WebSocket. Only Gateway port 8000 and RabbitMQ management port 15672 are published, both on loopback. Internal calls use Compose service names. Health checks and `service_healthy` dependencies coordinate startup; later failures are handled by the applications.
+
 ## Service Responsibilities
 
 | Component | Responsibility |
@@ -48,6 +52,7 @@ flowchart TB
     Gateway <-->|"WebSocket proxy"| Notifications
 
     Transactions -->|"REST: User validation"| Users
+    Budgets -->|"REST: Category ownership and expense total"| Transactions
 
     Users --> UDB
     Transactions --> TDB

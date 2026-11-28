@@ -70,7 +70,7 @@ After the latest source changes, 102 targeted Python tests, one live Gateway int
 ## Components
 
 - Browser client (HTML/CSS/JavaScript)
-- API Gateway (FastAPI; not counted among the four services)
+- API Gateway (FastAPI)
 - User Service
 - Transaction Service
 - Budget Service

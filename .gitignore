@@ -37,11 +37,6 @@ ENV/
 .AppleDouble
 ._*
 
-# Private study material
-/DEFENSE_GUIDE.md
-/AGENTS.md
-/IMPLEMENTATION_DECISIONS.md
-
 # Temporary output and backups
 *.log
 *.tmp

@@ -95,7 +95,7 @@ erDiagram
 - User email addresses must be unique.
 - Emails are normalized to lowercase. Passwords are stored as Argon2 hashes and never returned.
 - Each category belongs to one user.
-- Category names are trimmed, nonempty, and unique per user; case is retained.
+- Category names are trimmed and nonempty, and preserve their original spelling. SQLite `NOCASE` prevents duplicate names for the same user that differ only by ASCII letter case.
 - Each transaction must have a valid type (`income` or `expense`) and an amount greater than zero.
 - Each budget is associated with one user, one category, and one month.
 - A user can have only one budget per category per month.
